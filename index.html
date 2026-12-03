@@ -265,32 +265,6 @@
   }
   .proj-links a:hover{background:rgba(79,216,255,0.08);}
 
-  /* ---------- CTF ---------- */
-  .ctf-section{background:radial-gradient(ellipse at top right, rgba(155,107,255,0.08), transparent 60%), var(--void);}
-  .ctf-grid{display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start;}
-  .hex-strip{
-    font-family:var(--mono); font-size:11px; color:var(--text-faint); word-break:break-all;
-    line-height:1.9; opacity:0.6; user-select:none;
-    max-height:120px; overflow:hidden; margin-bottom:18px;
-  }
-  .ctf-card{
-    background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:22px 24px; margin-bottom:16px;
-  }
-  .ctf-rank{
-    display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;
-  }
-  .ctf-rank .badge{
-    font-family:var(--mono); font-size:12px; padding:4px 10px; border-radius:20px;
-    background:rgba(57,255,157,0.1); color:var(--green); border:1px solid rgba(57,255,157,0.3);
-  }
-  .ctf-name{font-family:var(--mono); font-size:15px; color:var(--text); font-weight:600; margin:0 0 4px;}
-  .ctf-meta{font-family:var(--mono); font-size:12px; color:var(--text-faint); margin:0;}
-  .domain-tags{display:flex; flex-wrap:wrap; gap:8px;}
-  .domain-tag{
-    font-family:var(--mono); font-size:12px; color:var(--purple);
-    border:1px solid rgba(155,107,255,0.35); background:rgba(155,107,255,0.06);
-    padding:6px 12px; border-radius:var(--radius);
-  }
 
   /* ---------- ACHIEVEMENTS ---------- */
   .log-list{border-left:2px solid var(--line-bright); padding-left:26px; display:flex; flex-direction:column; gap:22px;}
@@ -387,7 +361,7 @@
     .nav-toggle{display:block;}
     .neofetch{grid-template-columns:1fr;}
     .neofetch-side{border-right:none; border-bottom:1px solid var(--line);}
-    .skill-grid, .proj-grid, .ctf-grid, .contact-grid{grid-template-columns:1fr;}
+    .skill-grid, .proj-grid, .contact-grid{grid-template-columns:1fr;}
     section{padding:70px 0;}
     .kbd-hint{display:none;}
   }
@@ -409,7 +383,6 @@
       <a href="#about">~/about</a>
       <a href="#skills">~/skills</a>
       <a href="#projects">~/projects</a>
-      <a href="#ctf">~/ctf</a>
       <a href="#achievements">~/achievements</a>
       <a href="#contact">~/contact</a>
     </nav>
@@ -433,7 +406,7 @@
       </div>
     </div>
     <div class="hero-name">LINGESHWAR A</div>
-    <div class="hero-role">Cybersecurity Student · CTF Player · Network &amp; Security Tooling</div>
+    <div class="hero-role">Cybersecurity Student · Network &amp; Security Tooling</div>
     <div class="hero-actions">
       <a href="#projects" class="btn primary"><span class="bracket">$</span> ./view_projects.sh</a>
       <a href="#about" class="btn"><span class="bracket">$</span> cat about_me.txt</a>
@@ -448,7 +421,7 @@
     <div class="sec-head">
       <p class="sec-tag">neofetch</p>
       <h2 class="sec-title">About</h2>
-      <p class="sec-sub">A third-year cybersecurity student who learns by building &mdash; home-lab security tools, packet analyzers, and a steady stream of CTF challenges.</p>
+      <p class="sec-sub">A third-year cybersecurity student who learns by building &mdash; home-lab security tools, packet analyzers, and practical security research.</p>
     </div>
     <div class="neofetch">
       <div class="neofetch-side">
@@ -465,7 +438,7 @@
         <div class="nf-row"><span class="nf-key">focus</span><span class="nf-val">Network security · web application security · digital forensics · IoT security</span></div>
         <div class="nf-row"><span class="nf-key">languages</span><span class="nf-val">C, Java, Python</span></div>
         <div class="nf-row"><span class="nf-key">os</span><span class="nf-val">Linux (daily driver) — Kali Linux for security tooling</span></div>
-        <div class="nf-row"><span class="nf-key">interests</span><span class="nf-val">CTF competitions, reverse engineering, home network defense, cryptography</span></div>
+        <div class="nf-row"><span class="nf-key">interests</span><span class="nf-val">Network defense, reverse engineering, cryptography</span></div>
       </div>
     </div>
   </div>
@@ -477,19 +450,19 @@
     <div class="sec-head">
       <p class="sec-tag">skills --list</p>
       <h2 class="sec-title">Skills dashboard</h2>
-      <p class="sec-sub">Grounded in what I've actually shipped and used in CTFs — not a wishlist.</p>
+      <p class="sec-sub">Grounded in practical projects and technologies I've used — not a wishlist.</p>
     </div>
     <div class="skill-grid" id="skillGrid">
       <div class="skill-card">
         <h3>programming</h3>
         <div class="skill-item"><div class="skill-item-top"><span>Python</span><span class="lvl">daily use</span></div><div class="bar-track"><div class="bar-fill" data-w="90"></div></div></div>
-        <div class="skill-item"><div class="skill-item-top"><span>C</span><span class="lvl">coursework + CTF</span></div><div class="bar-track"><div class="bar-fill" data-w="65"></div></div></div>
+        <div class="skill-item"><div class="skill-item-top"><span>C</span><span class="lvl">coursework</span></div><div class="bar-track"><div class="bar-fill" data-w="65"></div></div></div>
         <div class="skill-item"><div class="skill-item-top"><span>Java</span><span class="lvl">coursework</span></div><div class="bar-track"><div class="bar-fill" data-w="55"></div></div></div>
       </div>
       <div class="skill-card">
         <h3>security tooling</h3>
         <div class="skill-item"><div class="skill-item-top"><span>Nmap / Wireshark</span><span class="lvl">regular use</span></div><div class="bar-track"><div class="bar-fill g" data-w="80"></div></div></div>
-        <div class="skill-item"><div class="skill-item-top"><span>Burp Suite</span><span class="lvl">web CTFs</span></div><div class="bar-track"><div class="bar-fill g" data-w="65"></div></div></div>
+        <div class="skill-item"><div class="skill-item-top"><span>Burp Suite</span><span class="lvl">web application testing</span></div><div class="bar-track"><div class="bar-fill g" data-w="65"></div></div></div>
         <div class="skill-item"><div class="skill-item-top"><span>Scapy / Bandit</span><span class="lvl">project-built</span></div><div class="bar-track"><div class="bar-fill g" data-w="75"></div></div></div>
       </div>
       <div class="skill-card">
@@ -582,47 +555,6 @@
   </div>
 </section>
 
-<!-- CTF -->
-<section id="ctf" class="ctf-section">
-  <div class="wrap">
-    <div class="sec-head">
-      <p class="sec-tag">cat ctf_log.txt</p>
-      <h2 class="sec-title">CTF challenges</h2>
-      <p class="sec-sub">Competing with team <strong style="color:var(--cyan); font-weight:600;">BitBr34kers</strong> across crypto, web, reversing, and stego.</p>
-    </div>
-    <div class="hex-strip" id="hexStrip"></div>
-    <div class="ctf-grid">
-      <div>
-        <div class="ctf-card">
-          <div class="ctf-rank"><span class="ctf-name">z0d1ak CTF Qualifiers</span><span class="badge">#70 / 1,253</span></div>
-          <p class="ctf-meta">Representing BitBr34kers · August 2026</p>
-        </div>
-        <div class="ctf-card">
-          <div class="ctf-rank"><span class="ctf-name">$N1PH€RS 3.0 — International CTF</span><span class="badge">9th place</span></div>
-          <p class="ctf-meta">St. Joseph's Institute of Technology · August 2026</p>
-        </div>
-        <div class="ctf-card">
-          <div class="ctf-rank"><span class="ctf-name">CRYPTERA 2026 — Reverse Coding</span><span class="badge">Winner</span></div>
-          <p class="ctf-meta">Coimbatore Institute of Technology · January 2026</p>
-        </div>
-      </div>
-      <div>
-        <div class="ctf-card">
-          <h3 style="font-family:var(--mono); font-size:13px; color:var(--text-dim); margin:0 0 14px;">// domains explored</h3>
-          <div class="domain-tags">
-            <span class="domain-tag">Cryptography</span>
-            <span class="domain-tag">Web Exploitation (IDOR, SSRF, SSTI)</span>
-            <span class="domain-tag">Reverse Engineering (ARM64)</span>
-            <span class="domain-tag">Audio Steganography</span>
-            <span class="domain-tag">Binary Analysis</span>
-            <span class="domain-tag">OSINT</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- ACHIEVEMENTS -->
 <section id="achievements">
   <div class="wrap">
@@ -642,21 +574,6 @@
         <div class="log-date">June – July 2026</div>
       </div>
       <div class="log-item">
-        <div class="log-tag">[SUCCESS] Challenge completed</div>
-        <div class="log-title">Winner — Reverse Coding, CRYPTERA 2026 (CIT)</div>
-        <div class="log-date">January 2026</div>
-      </div>
-      <div class="log-item">
-        <div class="log-tag">[SUCCESS] Rank secured</div>
-        <div class="log-title">9th Place — $N1PH€RS 3.0 International CTF Event</div>
-        <div class="log-date">August 2026</div>
-      </div>
-      <div class="log-item">
-        <div class="log-tag">[SUCCESS] Rank secured</div>
-        <div class="log-title">#70 of 1,253 — z0d1ak CTF Qualifiers</div>
-        <div class="log-date">August 2026</div>
-      </div>
-      <div class="log-item">
         <div class="log-tag">[SUCCESS] Project deployed</div>
         <div class="log-title">GuardSpot — Raspberry Pi home network monitoring system</div>
         <div class="log-date">2026</div>
@@ -671,7 +588,7 @@
     <div class="sec-head">
       <p class="sec-tag">send_message --to lingesh</p>
       <h2 class="sec-title">Get in touch</h2>
-      <p class="sec-sub">Open to internships, CTF teams, and security-focused collaboration.</p>
+      <p class="sec-sub">Open to internships and security-focused collaboration.</p>
     </div>
     <div class="contact-grid">
       <div class="contact-info">
@@ -893,7 +810,6 @@
     {label:'~/about', hint:'neofetch', id:'about'},
     {label:'~/skills', hint:'skill dashboard', id:'skills'},
     {label:'~/projects', hint:'ls projects', id:'projects'},
-    {label:'~/ctf', hint:'ctf log', id:'ctf'},
     {label:'~/achievements', hint:'system log', id:'achievements'},
     {label:'~/contact', hint:'send_message', id:'contact'}
   ];
@@ -965,7 +881,7 @@
     },
     about: function(){
       ltPrint('Lingeshwar A — Cybersecurity student, CSE @ Sri Shakthi IET.');
-      ltPrint('Focused on network security, web app security, and CTF competitions.');
+      ltPrint('Focused on network security, web application security, and practical security research.');
     },
     skills: function(){
       ltPrint('Languages: C, Java, Python');
