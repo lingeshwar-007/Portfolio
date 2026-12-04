@@ -337,24 +337,74 @@
   .palette-item:hover, .palette-item.sel{background:rgba(79,216,255,0.08); color:var(--cyan);}
   .palette-item .hint{color:var(--text-faint); font-size:11.5px;}
 
-  /* ---------- INTERACTIVE TERMINAL WIDGET ---------- */
-  .live-terminal{
-    background:#04070c; border:1px solid var(--line-bright); border-radius:8px; overflow:hidden;
-    margin-top:20px;
-  }
-  .lt-body{
-    height:260px; overflow-y:auto; padding:16px 18px; font-family:var(--mono); font-size:13.5px;
-  }
-  .lt-line{margin:0 0 6px; color:var(--text-dim); white-space:pre-wrap; word-break:break-word;}
-  .lt-line.echo{color:var(--text);}
-  .lt-line.echo::before{content:'linga@portfolio:~$ '; color:var(--green);}
-  .lt-line.err{color:#ff6b6b;}
-  .lt-form{display:flex; align-items:center; gap:8px; padding:10px 18px; border-top:1px solid var(--line);}
-  .lt-form span{color:var(--green); font-family:var(--mono); font-size:13.5px;}
-  .lt-form input{
-    flex:1; background:none; border:none; outline:none; color:var(--text); font-family:var(--mono); font-size:13.5px;
-  }
 
+  /* ---------- KALI-STYLE HERO TERMINAL ---------- */
+  .hero-terminal-interface{
+    margin-top:22px;
+    border-top:1px solid var(--line);
+    padding-top:12px;
+    font-family:var(--mono);
+  }
+  .hero-terminal-form{
+    display:flex;
+    align-items:center;
+    gap:9px;
+  }
+  .hero-terminal-form .terminal-prompt{
+    color:var(--green);
+    white-space:nowrap;
+  }
+  .hero-terminal-form input{
+    flex:1;
+    min-width:0;
+    background:transparent;
+    border:0;
+    outline:0;
+    color:var(--text);
+    font:inherit;
+    caret-color:var(--cyan);
+  }
+  .hero-terminal-form input::placeholder{color:var(--text-faint);}
+  .terminal-suggestions{
+    display:none;
+    margin:10px 0 0 0;
+    padding:6px;
+    list-style:none;
+    background:#050a12;
+    border:1px solid var(--line-bright);
+    border-radius:6px;
+    max-height:190px;
+    overflow-y:auto;
+  }
+  .terminal-suggestions.visible{display:block;}
+  .terminal-suggestion{
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    padding:7px 10px;
+    color:var(--text);
+    cursor:pointer;
+    border-radius:4px;
+    font-size:12.5px;
+  }
+  .terminal-suggestion:hover,
+  .terminal-suggestion.selected{
+    background:rgba(79,216,255,.10);
+    color:var(--cyan);
+  }
+  .terminal-suggestion small{color:var(--text-faint);}
+  .hero-terminal-output{
+    margin-top:12px;
+    max-height:260px;
+    overflow-y:auto;
+    font:13px/1.65 var(--mono);
+    overflow-wrap:anywhere;
+  }
+  .hero-terminal-output .terminal-result{color:var(--cyan);white-space:pre-wrap;}
+  .hero-terminal-output .terminal-error{color:#ff7777;}
+  .hero-terminal-output .terminal-echo{color:var(--text);}
+  .hero-terminal-output .terminal-muted{color:var(--text-faint);}
+  .hero-terminal-output a{color:var(--blue);}
   /* ---------- responsive ---------- */
   @media (max-width: 860px){
     nav.links{display:none;}
@@ -598,17 +648,6 @@
         <a class="info-row" href="https://github.com/lingeshwar-007" target="_blank" rel="noopener"><span class="k">github</span> /lingeshwar-007</a>
         <div class="info-row" style="cursor:default;"><span class="k">location</span> Ariyalur, Tamil Nadu, India</div>
 
-        <div class="live-terminal">
-          <div class="terminal-titlebar">
-            <span class="tdot r"></span><span class="tdot y"></span><span class="tdot g"></span>
-            <div class="terminal-title">interactive_terminal — type "help"</div>
-          </div>
-          <div class="lt-body" id="ltBody"></div>
-          <form class="lt-form" id="ltForm">
-            <span>$</span>
-            <input type="text" id="ltInput" autocomplete="off" placeholder="type a command..." />
-          </form>
-        </div>
       </div>
 
       <div class="form-card">
@@ -727,9 +766,7 @@
 
   function runHero(idx){
     if(idx >= heroLines.length){
-      var cur = document.createElement('span');
-      cur.className='cursor';
-      heroEl.appendChild(cur);
+      initHeroTerminal();
       return;
     }
     var line = heroLines[idx];
@@ -862,59 +899,315 @@
     renderPalette();
   });
 
-  /* ---------------- Interactive terminal widget ---------------- */
-  var ltBody = document.getElementById('ltBody');
-  var ltInput = document.getElementById('ltInput');
-  var ltForm = document.getElementById('ltForm');
 
-  function ltPrint(text, cls){
-    var div = document.createElement('div');
-    div.className = 'lt-line' + (cls?(' '+cls):'');
-    div.textContent = text;
-    ltBody.appendChild(div);
-    ltBody.scrollTop = ltBody.scrollHeight;
+  /* ---------------- Kali-style interactive hero terminal ---------------- */
+  function initHeroTerminal(){
+    if(document.getElementById('heroTerminalForm')) return;
+
+    var shell = document.createElement('div');
+    shell.className = 'hero-terminal-interface';
+    shell.innerHTML =
+      '<form class="hero-terminal-form" id="heroTerminalForm" autocomplete="off">' +
+        '<span class="terminal-prompt">linga@portfolio:~$</span>' +
+        '<input id="heroCommandInput" type="text" spellcheck="false" ' +
+        'autocomplete="off" placeholder="type a command..." aria-label="Terminal command">' +
+      '</form>' +
+      '<ul class="terminal-suggestions" id="heroSuggestions" role="listbox"></ul>' +
+      '<div class="hero-terminal-output" id="heroTerminalOutput" aria-live="polite"></div>';
+
+    heroEl.appendChild(shell);
+
+    var form = document.getElementById('heroTerminalForm');
+    var input = document.getElementById('heroCommandInput');
+    var suggestions = document.getElementById('heroSuggestions');
+    var output = document.getElementById('heroTerminalOutput');
+    var history = [];
+    var historyIndex = 0;
+    var selected = 0;
+    var matches = [];
+
+    var files = {
+      'linga.txt': [
+        'Cybersecurity Enthusiast',
+        'Developer',
+        'Problem Solver',
+        'Linux User'
+      ],
+      'about.txt': [
+        'Lingeshwar A — Cybersecurity student.',
+        'Interested in network security, web application security and practical security research.'
+      ],
+      'skills.txt': [
+        'Languages: C, Java, Python',
+        'Security tools: Nmap, Wireshark, Burp Suite, Scapy, Bandit',
+        'Systems: Linux, iptables, dnsmasq, hostapd, SSH and systemd'
+      ],
+      'contact.txt': [
+        'Email: lingeshwara2007@gmail.com',
+        'GitHub: github.com/lingeshwar-007',
+        'LinkedIn: linkedin.com/in/lingeshwar-a'
+      ],
+      'socials.txt': [
+        'GitHub: github.com/lingeshwar-007',
+        'LinkedIn: linkedin.com/in/lingeshwar-a'
+      ]
+    };
+
+    var commandHelp = {
+      help: 'Show available commands',
+      about: 'Display information about me',
+      cat: 'Read a portfolio text file',
+      clear: 'Clear terminal output',
+      contact: 'Display contact information',
+      date: 'Show the current date and time',
+      echo: 'Print a message',
+      github: 'Open my GitHub profile',
+      history: 'Show previously entered commands',
+      ls: 'List available files',
+      neofetch: 'Display portfolio system information',
+      projects: 'Show portfolio projects',
+      pwd: 'Print the current directory',
+      skills: 'Display technical skills',
+      sudo: 'Try elevated privileges',
+      uname: 'Display system information',
+      whoami: 'Display the current user'
+    };
+
+    function print(text, cls){
+      var line = document.createElement('div');
+      line.className = cls || 'terminal-result';
+      line.textContent = text;
+      output.appendChild(line);
+      output.scrollTop = output.scrollHeight;
+    }
+
+    function hideSuggestions(){
+      suggestions.classList.remove('visible');
+      suggestions.innerHTML = '';
+      matches = [];
+      selected = 0;
+    }
+
+    function getMatches(value){
+      var q = value.toLowerCase();
+      if(!q.trim()) return [];
+
+      if(q.indexOf('cat ') === 0){
+        var fileQuery = q.slice(4).trim();
+        return Object.keys(files)
+          .filter(function(file){ return file.indexOf(fileQuery) === 0; })
+          .map(function(file){ return {value:'cat ' + file, description:'Read ' + file}; });
+      }
+
+      if(q.indexOf('cat') === 0 && q.length > 3 && !/\s/.test(q)){
+        return ['cat'].map(function(name){
+          return {value:name, description:commandHelp[name]};
+        });
+      }
+
+      return Object.keys(commandHelp)
+        .filter(function(name){ return name.indexOf(q) === 0; })
+        .sort()
+        .map(function(name){ return {value:name, description:commandHelp[name]}; });
+    }
+
+    function renderSuggestions(){
+      var value = input.value;
+      if(!value.trim()){
+        hideSuggestions();
+        return;
+      }
+
+      matches = getMatches(value);
+      suggestions.innerHTML = '';
+      selected = 0;
+
+      if(!matches.length){
+        hideSuggestions();
+        return;
+      }
+
+      matches.forEach(function(item, index){
+        var li = document.createElement('li');
+        li.className = 'terminal-suggestion' + (index === selected ? ' selected' : '');
+        li.setAttribute('role','option');
+
+        var name = document.createElement('span');
+        name.textContent = item.value;
+
+        var desc = document.createElement('small');
+        desc.textContent = item.description;
+
+        li.appendChild(name);
+        li.appendChild(desc);
+
+        li.addEventListener('mousedown', function(e){
+          e.preventDefault();
+          input.value = item.value;
+          hideSuggestions();
+          input.focus();
+        });
+
+        suggestions.appendChild(li);
+      });
+
+      suggestions.classList.add('visible');
+    }
+
+    function selectSuggestion(index){
+      if(!matches.length) return;
+      selected = (index + matches.length) % matches.length;
+      Array.from(suggestions.children).forEach(function(item, i){
+        item.classList.toggle('selected', i === selected);
+      });
+      var active = suggestions.children[selected];
+      if(active) active.scrollIntoView({block:'nearest'});
+    }
+
+    function execute(raw){
+      var text = raw.trim();
+      if(!text) return;
+
+      print('linga@portfolio:~$ ' + text, 'terminal-echo');
+      history.push(text);
+      historyIndex = history.length;
+
+      var parts = text.match(/"[^"]*"|'[^']*'|\S+/g) || [];
+      var command = (parts.shift() || '').toLowerCase();
+      var arg = parts.join(' ').replace(/^["']|["']$/g, '');
+
+      switch(command){
+        case 'help':
+          print('Available commands:');
+          Object.keys(commandHelp).sort().forEach(function(name){
+            print('  ' + name.padEnd(12) + commandHelp[name], 'terminal-muted');
+          });
+          break;
+
+        case 'whoami':
+          print('linga');
+          break;
+
+        case 'pwd':
+          print('/home/linga/portfolio');
+          break;
+
+        case 'ls':
+          print('about.txt  contact.txt  linga.txt  skills.txt  socials.txt');
+          break;
+
+        case 'cat':
+          if(files[arg]){
+            files[arg].forEach(function(line){ print(line); });
+          } else {
+            print('cat: ' + (arg || 'missing filename') + ': file not found', 'terminal-error');
+            print('Try: ls', 'terminal-muted');
+          }
+          break;
+
+        case 'about':
+          files['about.txt'].forEach(function(line){ print(line); });
+          break;
+
+        case 'skills':
+          files['skills.txt'].forEach(function(line){ print(line); });
+          break;
+
+        case 'contact':
+          files['contact.txt'].forEach(function(line){ print(line); });
+          break;
+
+        case 'projects':
+          print('Explore the Projects section on this portfolio.');
+          print('GuardSpot | Scappy | NarcoX | NetWatch');
+          break;
+
+        case 'github':
+          print('Opening GitHub profile...');
+          window.open('https://github.com/lingeshwar-007', '_blank', 'noopener');
+          break;
+
+        case 'date':
+          print(new Date().toString());
+          break;
+
+        case 'echo':
+          print(arg);
+          break;
+
+        case 'history':
+          history.forEach(function(item, i){ print((i + 1) + '  ' + item, 'terminal-muted'); });
+          break;
+
+        case 'clear':
+          output.innerHTML = '';
+          break;
+
+        case 'sudo':
+          print('Permission denied: this is a portfolio simulation, not a real shell.', 'terminal-error');
+          break;
+
+        case 'uname':
+          print('Linux portfolio 6.x x86_64 (simulated environment)');
+          break;
+
+        case 'neofetch':
+          print('       .---.       linga@portfolio');
+          print('      /     \\      ----------------');
+          print('      | 0 0 |      OS: Portfolio Linux (simulation)');
+          print('      |  ^  |      User: linga');
+          print('      \\  -  /      Focus: Cybersecurity');
+          print('       `---`       Shell: Interactive Web Terminal');
+          break;
+
+        default:
+          print(command + ': command not found. Try "help".', 'terminal-error');
+      }
+    }
+
+    input.addEventListener('input', renderSuggestions);
+
+    input.addEventListener('keydown', function(e){
+      if(e.key === 'ArrowDown' && matches.length){
+        e.preventDefault();
+        selectSuggestion(selected + 1);
+      } else if(e.key === 'ArrowUp' && matches.length){
+        e.preventDefault();
+        selectSuggestion(selected - 1);
+      } else if(e.key === 'Tab' && matches.length){
+        e.preventDefault();
+        input.value = matches[selected].value;
+        hideSuggestions();
+      } else if(e.key === 'Escape'){
+        hideSuggestions();
+      } else if(e.key === 'ArrowUp' && !matches.length){
+        if(history.length){
+          e.preventDefault();
+          historyIndex = Math.max(0, historyIndex - 1);
+          input.value = history[historyIndex];
+        }
+      } else if(e.key === 'ArrowDown' && !matches.length){
+        if(history.length){
+          e.preventDefault();
+          historyIndex = Math.min(history.length, historyIndex + 1);
+          input.value = historyIndex === history.length ? '' : history[historyIndex];
+        }
+      }
+    });
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var raw = input.value.trim();
+      if(!raw) return;
+      hideSuggestions();
+      execute(raw);
+      input.value = '';
+      input.focus();
+    });
+
+    print('Interactive shell ready. Type "help" to explore commands.', 'terminal-muted');
+    print('Tip: start typing to see live command suggestions.', 'terminal-muted');
   }
-
-  var commands = {
-    help: function(){
-      ltPrint('Available commands: help, about, skills, projects, contact, clear');
-    },
-    about: function(){
-      ltPrint('Lingeshwar A — Cybersecurity student, CSE @ Sri Shakthi IET.');
-      ltPrint('Focused on network security, web application security, and practical security research.');
-    },
-    skills: function(){
-      ltPrint('Languages: C, Java, Python');
-      ltPrint('Tools: Nmap, Wireshark, Burp Suite, Scapy, Bandit, Metasploit basics');
-      ltPrint('Systems: Linux, iptables, dnsmasq, hostapd, SSH/Paramiko, systemd');
-    },
-    projects: function(){
-      ltPrint('GuardSpot — Raspberry Pi home network monitor');
-      ltPrint('PacketScope — Web-based packet capture simulator');
-      ltPrint('UserHub Security Audit — Flask app audit with Bandit');
-    },
-    contact: function(){
-      ltPrint('email: lingeshwara2007@gmail.com');
-      ltPrint('github: github.com/lingeshwar-007');
-      ltPrint('linkedin: linkedin.com/in/lingeshwar-a');
-    },
-    clear: function(){ ltBody.innerHTML=''; },
-    whoami: function(){ ltPrint('linga'); },
-    sudo: function(){ ltPrint('nice try — you already have full access to this page.'); }
-  };
-
-  ltPrint('Type "help" to see available commands.');
-
-  ltForm.addEventListener('submit', function(e){
-    e.preventDefault();
-    var raw = ltInput.value.trim();
-    if(!raw) return;
-    ltPrint(raw, 'echo');
-    var cmd = raw.toLowerCase();
-    if(commands[cmd]){ commands[cmd](); }
-    else { ltPrint('command not found: '+raw+' — try "help"', 'err'); }
-    ltInput.value='';
-  });
 
   /* ---------------- Contact form (front-end simulation) ---------------- */
   var contactForm = document.getElementById('contactForm');
