@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lingeshwar A — root@portfolio</title>
+<title>Lingeshwar A — linga@portfolio</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
 
@@ -347,7 +347,7 @@
   }
   .lt-line{margin:0 0 6px; color:var(--text-dim); white-space:pre-wrap; word-break:break-word;}
   .lt-line.echo{color:var(--text);}
-  .lt-line.echo::before{content:'root@portfolio:~$ '; color:var(--green);}
+  .lt-line.echo::before{content:'linga@portfolio:~$ '; color:var(--green);}
   .lt-line.err{color:#ff6b6b;}
   .lt-form{display:flex; align-items:center; gap:8px; padding:10px 18px; border-top:1px solid var(--line);}
   .lt-form span{color:var(--green); font-family:var(--mono); font-size:13.5px;}
@@ -399,7 +399,7 @@
     <div class="terminal-card">
       <div class="terminal-titlebar">
         <span class="tdot r"></span><span class="tdot y"></span><span class="tdot g"></span>
-        <div class="terminal-title">root@portfolio: ~</div>
+        <div class="terminal-title">linga@portfolio: ~</div>
       </div>
       <div class="terminal-body" id="heroTerminal">
         <!-- typed via JS -->
@@ -612,7 +612,7 @@
       </div>
 
       <div class="form-card">
-        <p class="terminal-title mono">root@portfolio:~# send_message</p>
+        <p class="terminal-title mono">linga@portfolio:~# send_message</p>
         <form id="contactForm">
           <div class="field">
             <label>name</label>
@@ -635,7 +635,7 @@
 </section>
 
 <footer>
-  <div class="wrap">root@portfolio:~# echo "thanks for stopping by" — Lingeshwar A, 2026</div>
+  <div class="wrap">linga@portfolio:~# echo "thanks for stopping by" — Lingeshwar A, 2026</div>
 </footer>
 
 <!-- COMMAND PALETTE -->
@@ -701,7 +701,7 @@
 
   /* ---------------- Hero typing animation ---------------- */
   var heroLines = [
-    {type:'prompt', text:'whoami'},
+    {type:'prompt', text:'cat linga.txt'},
     {type:'out', text:'> Cybersecurity Enthusiast'},
     {type:'out', text:'> Developer'},
     {type:'out', text:'> Problem Solver'},
@@ -737,7 +737,7 @@
       var row = document.createElement('div');
       row.className='prompt-line';
       var container = document.createElement('span');
-      row.innerHTML = '<span class="user">root@portfolio</span><span class="path">:~#</span> ';
+      row.innerHTML = '<span class="user">linga@portfolio</span><span class="path">:~$</span> ';
       var cmdSpan = document.createElement('span');
       cmdSpan.className='cmd';
       row.appendChild(cmdSpan);
@@ -899,7 +899,7 @@
       ltPrint('linkedin: linkedin.com/in/lingeshwar-a');
     },
     clear: function(){ ltBody.innerHTML=''; },
-    whoami: function(){ ltPrint('root'); },
+    whoami: function(){ ltPrint('linga'); },
     sudo: function(){ ltPrint('nice try — you already have full access to this page.'); }
   };
 
