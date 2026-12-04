@@ -340,12 +340,15 @@
 
   /* ---------- KALI-STYLE HERO TERMINAL ---------- */
   .hero-terminal-interface{
+    display:flex;
+    flex-direction:column;
     margin-top:22px;
     border-top:1px solid var(--line);
     padding-top:12px;
     font-family:var(--mono);
   }
   .hero-terminal-form{
+    order:3;
     display:flex;
     align-items:center;
     gap:9px;
@@ -366,6 +369,7 @@
   }
   .hero-terminal-form input::placeholder{color:var(--text-faint);}
   .terminal-suggestions{
+    order:2;
     display:none;
     margin:10px 0 0 0;
     padding:6px;
@@ -394,6 +398,7 @@
   }
   .terminal-suggestion small{color:var(--text-faint);}
   .hero-terminal-output{
+    order:1;
     margin-top:12px;
     max-height:260px;
     overflow-y:auto;
@@ -907,13 +912,12 @@
     var shell = document.createElement('div');
     shell.className = 'hero-terminal-interface';
     shell.innerHTML =
+      '<div class="hero-terminal-output" id="heroTerminalOutput" aria-live="polite"></div>' +
+      '<ul class="terminal-suggestions" id="heroSuggestions" role="listbox"></ul>' +
       '<form class="hero-terminal-form" id="heroTerminalForm" autocomplete="off">' +
         '<span class="terminal-prompt">linga@portfolio:~$</span>' +
-        '<input id="heroCommandInput" type="text" spellcheck="false" ' +
-        'autocomplete="off" placeholder="type a command..." aria-label="Terminal command">' +
-      '</form>' +
-      '<ul class="terminal-suggestions" id="heroSuggestions" role="listbox"></ul>' +
-      '<div class="hero-terminal-output" id="heroTerminalOutput" aria-live="polite"></div>';
+        '<input id="heroCommandInput" type="text" spellcheck="false" autocomplete="off" aria-label="Terminal command">' +
+      '</form>';
 
     heroEl.appendChild(shell);
 
@@ -955,6 +959,13 @@
 
     var commandHelp = {
       help: 'Show available commands',
+      home: 'Navigate to the home section',
+      '~/home': 'Navigate to the home section',
+      '~/about': 'Navigate to the about section',
+      '~/skills': 'Navigate to the skills section',
+      '~/projects': 'Navigate to the projects section',
+      '~/achievements': 'Navigate to the achievements section',
+      '~/contact': 'Navigate to the contact section',
       about: 'Display information about me',
       cat: 'Read a portfolio text file',
       clear: 'Clear terminal output',
@@ -1068,13 +1079,38 @@
       var text = raw.trim();
       if(!text) return;
 
-      print('linga@portfolio:~$ ' + text, 'terminal-echo');
       history.push(text);
       historyIndex = history.length;
 
       var parts = text.match(/"[^"]*"|'[^']*'|\S+/g) || [];
       var command = (parts.shift() || '').toLowerCase();
       var arg = parts.join(' ').replace(/^["']|["']$/g, '');
+
+      var navTargets = {
+        'home':'home',
+        '~/home':'home',
+        'about':'about',
+        '~/about':'about',
+        'skills':'skills',
+        '~/skills':'skills',
+        'projects':'projects',
+        '~/projects':'projects',
+        'achievements':'achievements',
+        '~/achievements':'achievements',
+        'contact':'contact',
+        '~/contact':'contact'
+      };
+
+      if(navTargets[command]){
+        var target = document.getElementById(navTargets[command]);
+        if(target){
+          window.location.hash = navTargets[command];
+          target.scrollIntoView({behavior:'smooth', block:'start'});
+        }
+        return;
+      }
+
+      print('linga@portfolio:~$ ' + text, 'terminal-echo');
 
       switch(command){
         case 'help':
@@ -1205,8 +1241,7 @@
       input.focus();
     });
 
-    print('Interactive shell ready. Type "help" to explore commands.', 'terminal-muted');
-    print('Tip: start typing to see live command suggestions.', 'terminal-muted');
+    print('Type "help" to see available commands.', 'terminal-muted');
   }
 
   /* ---------------- Contact form (front-end simulation) ---------------- */
