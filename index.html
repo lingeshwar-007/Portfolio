@@ -1511,5 +1511,199 @@
   })();
 </script>
 
+<!-- cursor-fx:start -->
+<style>
+  #fx-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9998; }
+</style>
+<script>
+(() => {
+  if (matchMedia('(hover: none)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const RGB = '0,255,140';      // accent color
+  const CHARS = '01';           // try '01' or '<>/{}' or '0123456789ABCDEF'
+  const TRAIL_LIFE = 450;       // ms the trail stays visible
+
+  const canvas = document.createElement('canvas'); canvas.id = 'fx-canvas';
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+  let w, h;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = innerWidth; h = innerHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  addEventListener('resize', resize);
+
+  const trail = [], chars = [], sparks = [];
+  let lastX = -999, lastY = -999;
+
+  addEventListener('mousemove', e => {
+    const x = e.clientX, y = e.clientY;
+    trail.push({ x, y, t: performance.now() });
+    if (Math.hypot(x - lastX, y - lastY) > 22 && chars.length < 80) {
+      lastX = x; lastY = y;
+      chars.push({
+        x: x + (Math.random() - .5) * 14,
+        y: y + (Math.random() - .5) * 14,
+        vx: (Math.random() - .5) * .3,
+        vy: .3 + Math.random() * .6,
+        life: 1,
+        ch: CHARS[(Math.random() * CHARS.length) | 0],
+        size: 11 + Math.random() * 5
+      });
+    }
+  }, { passive: true });
+
+  addEventListener('mousedown', e => {
+    for (let i = 0; i < 14; i++) {
+      const a = (Math.PI * 2 * i) / 14 + Math.random() * .4;
+      sparks.push({ x: e.clientX, y: e.clientY, a, speed: 2 + Math.random() * 3, life: 1 });
+    }
+  });
+
+  function tick() {
+    const now = performance.now();
+    ctx.clearRect(0, 0, w, h);
+
+    // neon trail
+    while (trail.length && now - trail[0].t > TRAIL_LIFE) trail.shift();
+    ctx.lineCap = 'round';
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = `rgba(${RGB},.9)`;
+    for (let i = 1; i < trail.length; i++) {
+      const a = trail[i - 1], b = trail[i];
+      const k = 1 - (now - b.t) / TRAIL_LIFE;
+      ctx.strokeStyle = `rgba(${RGB},${k * .9})`;
+      ctx.lineWidth = .5 + k * 3.5;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+
+    // binary digits
+    ctx.shadowBlur = 6;
+    for (let i = chars.length - 1; i >= 0; i--) {
+      const c = chars[i];
+      c.x += c.vx; c.y += c.vy; c.life -= .012;
+      if (c.life <= 0) { chars.splice(i, 1); continue; }
+      ctx.font = `${c.size}px "JetBrains Mono", "Fira Code", monospace`;
+      ctx.fillStyle = `rgba(${RGB},${c.life * .7})`;
+      ctx.fillText(c.ch, c.x, c.y);
+    }
+
+    // click sparks
+    ctx.shadowBlur = 8;
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      s.x += Math.cos(s.a) * s.speed; s.y += Math.sin(s.a) * s.speed;
+      s.speed *= .95; s.life -= .035;
+      if (s.life <= 0) { sparks.splice(i, 1); continue; }
+      ctx.strokeStyle = `rgba(${RGB},${s.life})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(s.x, s.y);
+      ctx.lineTo(s.x - Math.cos(s.a) * 6 * s.life, s.y - Math.sin(s.a) * 6 * s.life);
+      ctx.stroke();
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+</script>
+<!-- cursor-fx:end -->
+
+<!-- scroll-build:start -->
+<style>
+  .sb-item {
+    opacity: 0;
+    transform: translateY(46px) scale(.97);
+    filter: blur(8px);
+    transition: opacity .8s cubic-bezier(.2,.7,.2,1),
+                transform .8s cubic-bezier(.2,.7,.2,1),
+                filter .8s cubic-bezier(.2,.7,.2,1);
+    transition-delay: var(--sb-delay, 0ms);
+    will-change: opacity, transform, filter;
+  }
+  .sb-item.sb-in { opacity: 1; transform: none; filter: none; }
+
+  .sb-scan { position: relative; }
+  .sb-scan::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(0,255,140,.95), transparent);
+    box-shadow: 0 0 14px rgba(0,255,140,.8);
+    opacity: 0; pointer-events: none;
+  }
+  .sb-scan.sb-in::after { animation: sb-scan 1s ease-out var(--sb-delay, 0ms) 1; }
+  @keyframes sb-scan {
+    0%   { top: 0;    opacity: 0; }
+    15%  { opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sb-item { opacity: 1; transform: none; filter: none; transition: none; }
+    .sb-scan::after { display: none; }
+  }
+</style>
+<script>
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  // What to animate (works inside or outside <section>). Edit freely.
+  const SELECTOR = [
+    'h1', 'h2', 'h3', 'h4', 'p', 'img', 'li', 'form', 'button',
+    'table tr', 'dl > *', '.neofetch > *',
+    '[class*="about"] > *',
+    '[class*="card"]', '[class*="project"]', '[class*="skill"]',
+    '[class*="achievement"]', '[class*="timeline"]', 'article'
+  ].join(',');
+
+  // Blocks that get the green scan line
+  const SCAN = '[class*="card"], [class*="project"], article, form, table tr, .neofetch > *';
+
+  // Never animated
+  const SKIP = 'nav, header, footer, script, style, #fx-canvas, [class*="nav"], [class*="terminal"], [class*="cursor"]';
+
+  function isFixed(el) {
+    for (let n = el; n && n !== document.body; n = n.parentElement) {
+      const pos = getComputedStyle(n).position;
+      if (pos === 'fixed' || pos === 'sticky') return true;
+    }
+    return false;
+  }
+
+  const items = [];
+  document.querySelectorAll(SELECTOR).forEach(el => {
+    if (el.closest(SKIP) || isFixed(el)) return;
+    if (el.parentElement && el.parentElement.closest('.sb-item')) return; // no double effects
+    el.classList.add('sb-item');
+    if (el.matches(SCAN)) el.classList.add('sb-scan');
+    items.push(el);
+  });
+
+  // Replays every time: builds in when it enters the screen, resets when it leaves
+  const io = new IntersectionObserver(entries => {
+    const entering = [];
+    entries.forEach(e => {
+      const enough = e.isIntersecting &&
+        (e.intersectionRatio >= 0.12 || e.intersectionRect.height >= innerHeight * 0.3);
+      if (enough) {
+        entering.push(e.target);
+      } else if (!e.isIntersecting) {
+        e.target.style.setProperty('--sb-delay', '0ms');
+        e.target.classList.remove('sb-in');
+      }
+    });
+    entering.forEach((el, i) => {
+      if (el.classList.contains('sb-in')) return;
+      el.style.setProperty('--sb-delay', Math.min(i * 110, 660) + 'ms');
+      el.classList.add('sb-in');
+    });
+  }, { threshold: [0, 0.12, 0.3], rootMargin: '0px 0px -6% 0px' });
+
+  items.forEach(el => io.observe(el));
+})();
+</script>
+<!-- scroll-build:end -->
 </body>
 </html>
